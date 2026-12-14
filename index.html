@@ -102,12 +102,6 @@
       color: var(--mint);
       border: 1px solid rgba(187, 242, 207, 0.35);
     }
-    #device-picker { margin: 0 0 18px; padding: 14px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-hi); }
-    #device-picker summary { color: var(--mint); font-weight: 650; cursor: pointer; }
-    #device-picker label { display: block; margin-top: 10px; font-size: 14px; }
-    #device-picker select { width: 100%; max-width: 420px; margin: 5px 0 10px; padding: 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--text); background: var(--bg); font: inherit; }
-    #device-picker .device-note { font-size: 13px; }
-    #device-release[hidden] { display: none; }
     footer {
       margin-top: 44px;
       padding-top: 20px;
@@ -150,24 +144,10 @@
           <span class="tag">Local LLM</span>
           <span class="tag">Custom ROM</span>
         </div>
-        <details id="device-picker" open>
-          <summary>Подобрать сборку</summary>
-          <label for="device-model">Модель телефона, на который ставишь прошивку</label>
-          <select id="device-model" aria-describedby="device-result">
-            <option value="">Выбери модель</option>
-            <option value="fajita">OnePlus 6T / 6T McLaren Edition</option>
-            <option value="poco">POCO F7 Ultra</option>
-            <option value="other">Другая модель</option>
-          </select>
-          <p id="device-result" role="status">Посмотри модель в «Настройки → О телефоне». Сборка доступна только для OnePlus 6T.</p>
-          <p class="device-note">Модель определяется в браузере, если он её сообщает. Это подсказка, а не проверка совместимости.</p>
-          <div class="links">
-            <a class="btn" id="device-release" hidden href="https://github.com/cfifBOOM/glitchOS/releases/tag/fajita-v1.0.0">Релиз 1.0.0 для OnePlus 6T</a>
-            <a class="btn sec" href="https://github.com/cfifBOOM/glitchOS/blob/main/docs/INSTALL.md#русский">Перед установкой</a>
-          </div>
-          <noscript><p>Автоподсказка недоступна без JavaScript. Поддерживаемая модель и ссылка на релиз указаны в памятке по установке.</p></noscript>
-        </details>
+        <p><strong>Только для OnePlus 6T и 6T McLaren Edition (fajita).</strong> Не устанавливай эту сборку на другой телефон.</p>
         <div class="links">
+          <a class="btn" href="https://github.com/cfifBOOM/glitchOS/releases/tag/fajita-v1.0.0">Скачать для OnePlus 6T</a>
+          <a class="btn sec" href="https://github.com/cfifBOOM/glitchOS/blob/main/docs/INSTALL.md#русский">Перед установкой</a>
           <a class="btn sec" href="https://github.com/cfifBOOM/glitchOS">Проект на GitHub</a>
         </div>
       </article>
@@ -178,49 +158,5 @@
       <a href="https://github.com/cfifBOOM/glitchOS">Репозиторий MintGlitchØS</a>
     </footer>
   </main>
-  <script>
-(() => {
-  const select = document.getElementById('device-model');
-  const status = document.getElementById('device-result');
-  const release = document.getElementById('device-release');
-  let chosen = false;
-  function classify(model) {
-    const m = String(model || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    if (/^(?:oneplus (?:6t(?: mclaren(?: edition)?)?|a601[03])|a601[03])$/.test(m)) return 'fajita';
-    if (m === 'poco f7 ultra') return 'poco';
-    return '';
-  }
-  function show(suggested) {
-    release.hidden = select.value !== 'fajita';
-    if (select.value === 'fajita') {
-      status.textContent = (suggested ? 'Рекомендуем для этого телефона: ' : 'Выбрано: ') + 'OnePlus 6T / 6T McLaren Edition. Перед скачиванием сверь модель в настройках телефона.';
-    } else if (select.value === 'poco' || select.value === 'other') {
-      status.textContent = (suggested ? 'Похоже, у тебя POCO F7 Ultra. ' : '') + 'Для этой модели сборки пока нет. Не устанавливай ZIP для OnePlus 6T.';
-    } else {
-      status.textContent = 'Выбери модель вручную. Сборка доступна только для OnePlus 6T.';
-    }
-  }
-  select.addEventListener('change', () => { chosen = true; show(false); });
-  show(false);
-  async function suggest() {
-    const ua = navigator.userAgent || '';
-    const hints = navigator.userAgentData;
-    if (hints?.platform !== 'Android' && !/\bAndroid\b/i.test(ua)) return;
-    let model = '';
-    try {
-      if (typeof hints?.getHighEntropyValues === 'function') {
-        model = (await hints.getHighEntropyValues(['model'])).model || '';
-      }
-    } catch { /* Optional hint. Manual selection stays available. */ }
-    if (!model) {
-      const match = ua.match(/\bAndroid\b[^)]*;\s*([^;)]+?)(?:\s+Build\/[^)]+)?\)/i);
-      model = match ? match[1] : '';
-    }
-    const result = classify(model);
-    if (!chosen && result) { select.value = result; show(true); }
-  }
-  return suggest();
-})()
-  </script>
 </body>
 </html>
